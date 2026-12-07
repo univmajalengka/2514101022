@@ -1,0 +1,49 @@
+# Laporan Praktikum Pertemuan 10 & 11
+## Analisis Kesalahan Kode dan Penanganan Error (Error Handling)
+
+---------------------------------------------------
+Nama      : Firman Nuryaman
+Kelas     : 3 B
+Praktikum : PABW
+---------------------------------------------------
+
+### 1. Analisis dan Perbaikan Berkas Program
+
+Berikut adalah rincian temuan kesalahan pada kode sumber awal beserta perbaikan yang dilakukan untuk memastikan fungsionalitas program berjalan dengan baik.
+
+#### A. Berkas `Form-daftar.php`
+Pada berkas formulir pendaftaran, terdapat beberapa ketidaksesuaian sintaks HTML dan atribut elemen:
+- **Penulisan Doctype:** Penulisan `<DOCTYPE >` tidak sesuai dengan standar HTML5 dan telah diperbaiki menjadi `<!DOCTYPE html>`.
+- **Atribut Placeholder:** Terdapat pemisahan baris (*newline*) di dalam nilai atribut `placeholder`, yang kemudian disatukan menjadi `placeholder="Nama Lengkap"`.
+- **Atribut ID pada Elemen Input:** Tag `<label>` dengan atribut `for` tidak memiliki padanan `id` pada elemen input terkait. Perbaikan dilakukan dengan menambahkan atribut `id` yang sesuai pada seluruh elemen `input`, `textarea`, dan `select` (seperti `id="nama"`, `id="alamat"`, dsb.) agar fitur aksesibilitas label berfungsi normal.
+
+#### B. Berkas `proses-pendaftaran-2.php`
+Skrip pemrosesan data pendaftaran mengandung beberapa kendala sintaksis PHP dan kueri SQL:
+- **Deklarasi Variabel:** Variabel `$sekolah` ditulis tanpa awalan tanda dolar (`sekolah = $_POST[...]`), yang memicu `PHP Parse error`. Kesalahan ini telah dikoreksi menjadi `$sekolah = $_POST['sekolah_asal'];`.
+- **Kueri SQL (VALUE vs VALUES):** Penggunaan kata kunci `VALUE` pada pernyataan `INSERT INTO` keliru; sintaks SQL yang valid menggunakan `VALUES`.
+- **Pengalihan Halaman (Redirect):** Terdapat kesalahan penulisan (*typo*) nama berkas tujuan pada fungsi `header()`, yakni `indek.ph` yang seharusnya mengarah ke `index.php?status=gagal`.
+- **Keamanan dan Penanganan Error:** Ditambahkan fungsi pengamanan `mysqli_real_escape_string()` untuk mitigasi *SQL Injection* serta penerapan operator *Null Coalescing* (`?? ''`) guna menghindari peringatan `Undefined array key`.
+
+#### C. Berkas `koneksi.php`
+Proses koneksi basis data mengalami kegagalan akses akibat konfigurasi kredensial:
+- **Kredensial Pengguna (Password):** Konfigurasi awal menggunakan kata sandi `"12345"`, sedangkan server lokal umumnya menggunakan kata sandi kosong (`""`). Nilai ini telah disesuaikan.
+- **Nama Basis Data:** Basis data `pendaftaran_siswa` belum tersedia di server MySQL, sehingga perlu dibuat terlebih dahulu melalui perintah pembuatan basis data.
+
+#### D. Berkas `calon_siswa.sql`
+Skrip SQL hanya berisi perintah pembuatan tabel (`CREATE TABLE`) tanpa menyertakan inisialisasi basis data. Hal ini memicu galat `No database selected`. Perbaikan dilakukan dengan menambahkan perintah pemilihan dan pembuatan basis data di awal skrip:
+```sql
+CREATE DATABASE IF NOT EXISTS `pendaftaran_siswa`;
+USE `pendaftaran_siswa`;
+```
+Selain itu, standar set karakter tabel ditingkatkan menggunakan `utf8mb4`.
+
+---
+
+### 2. Kesimpulan
+
+Seluruh berkas program telah diperbaiki dan diuji dalam ruang kerja (*workspace*), yang meliputi:
+1. `Form-daftar.php` — Antarmuka formulir dengan sintaks HTML5 yang valid.
+2. `proses-pendaftaran-2.php` — Skrip pemrosesan data yang aman dan bebas galat.
+3. `koneksi.php` — Konfigurasi koneksi basis data yang selaras dengan server lokal.
+4. `calon_siswa.sql` — Berkas SQL terstruktur lengkap dengan inisialisasi basis data.
+5. `index.php` — Halaman utama manajemen status pendaftaran.
